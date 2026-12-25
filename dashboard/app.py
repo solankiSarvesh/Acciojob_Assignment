@@ -58,6 +58,17 @@ st.markdown("""
 def load_data():
     orders = pd.read_parquet(os.path.join(PROC_DIR, "orders_clean.parquet"))
     spine = pd.read_parquet(os.path.join(PROC_DIR, "store_night_spine.parquet"))
+    # DuckDB exports numeric literals (7.0, 2300.0) as Decimal; cast to float64 for pandas arithmetic
+    for col in [
+        "gmv", "discount", "delivery_fee", "delivered_minutes", "refund_amount",
+        "rider_cost", "packaging_cost", "net_gmv", "net_revenue",
+        "allocated_night_store_cost", "contribution_margin",
+        "contribution_margin_refund_adj", "contribution_margin_full_refund_loss",
+    ]:
+        if col in orders.columns:
+            orders[col] = pd.to_numeric(orders[col], errors="coerce").astype("float64")
+    if "store_night_fixed_cost" in spine.columns:
+        spine["store_night_fixed_cost"] = pd.to_numeric(spine["store_night_fixed_cost"], errors="coerce").astype("float64")
     exp_df = pd.read_parquet(os.path.join(PROC_DIR, "experiment_assignment.parquet"))
     answers = pd.read_csv(os.path.join(OUT_DIR, "answer_table.csv"))
     with open(os.path.join(OUT_DIR, "analysis_results.json"), "r") as f:
@@ -209,7 +220,7 @@ with tab1:
         if wk_range[0] <= 8 <= wk_range[1]:
             fig_wk.add_vline(x=8.5, line_dash="dash", line_color=RED, annotation_text="Night Launch")
         fig_wk.update_layout(height=360, legend_title_text="", margin=dict(t=45, b=35, l=40, r=20))
-        st.plotly_chart(fig_wk, use_container_width=True)
+        st.plotly_chart(fig_wk, width="stretch")
 
     with col_r:
         city_agg = f_df.groupby(["city", "period"], as_index=False).agg(
@@ -225,7 +236,7 @@ with tab1:
             labels={"city": "City", "net_gmv": "Net GMV (₹)", "period": "Period"},
         )
         fig_city.update_layout(height=360, legend_title_text="", margin=dict(t=45, b=35, l=40, r=20))
-        st.plotly_chart(fig_city, use_container_width=True)
+        st.plotly_chart(fig_city, width="stretch")
 
     # Interactive Drill-down: City -> Store -> Period
     st.markdown("### 🔎 Drill-Down Explorer")
@@ -267,7 +278,7 @@ with tab1:
             "avg_gmv": "aov_gmv", "cm_sum": "total_cm", "orders_per_user": "ord/user",
             "var_cm_per_order": "var_cm/ord", "cm_per_order": "cm/ord", "avg_del_min": "avg_min"
         }),
-        use_container_width=True, hide_index=True,
+        width="stretch", hide_index=True,
     )
 
 # ============================================================================
@@ -302,7 +313,7 @@ with tab2:
             totals={"marker": {"color": BLUE if avg_cm >= 0 else NAVY}},
         ))
         fig_wf.update_layout(height=400, title="Per-Order Unit Economics Bridge (₹)", yaxis_title="₹ / Order", margin=dict(t=45, b=40))
-        st.plotly_chart(fig_wf, use_container_width=True)
+        st.plotly_chart(fig_wf, width="stretch")
 
     with ue_r:
         hb_agg = f_df.groupby("hour_band", as_index=False).agg(
@@ -324,7 +335,7 @@ with tab2:
         fig_hb.update_traces(textposition="outside")
         fig_hb.update_layout(height=400, showlegend=False, margin=dict(t=45, b=40))
         fig_hb.add_hline(y=0, line_color=NAVY)
-        st.plotly_chart(fig_hb, use_container_width=True)
+        st.plotly_chart(fig_hb, width="stretch")
 
     # Heatmap: City x Hour Band CM/order
     hm_df = f_df.groupby(["city", "hour_band"], as_index=False).agg(
@@ -339,7 +350,7 @@ with tab2:
         aspect="auto",
     )
     fig_hm.update_layout(height=280, margin=dict(t=45, b=30))
-    st.plotly_chart(fig_hm, use_container_width=True)
+    st.plotly_chart(fig_hm, width="stretch")
 
     # Refund sensitivity & Night breakeven table
     st.markdown("#### Refund Sensitivity & Store-Night Breakeven (Post-Launch Fixed Reference)")
@@ -352,7 +363,7 @@ with tab2:
                 "avg_store_cost": "Store Cost", "cm_per_order": "CM (Cost Sheet)",
                 "cm_refund_adj_per_order": "CM (22% Ref Adj)", "cm_full_refund_loss_per_order": "CM (100% Ref Loss)"
             }),
-            use_container_width=True, hide_index=True,
+            width="stretch", hide_index=True,
         )
     with s_r:
         be_df = pd.DataFrame(res["unit_economics"]["breakeven_by_city"])
@@ -361,7 +372,7 @@ with tab2:
                 "orders_per_store_night": "Actual Ord/SN", "breakeven_orders_per_store_night": "Breakeven Ord/SN",
                 "cm_per_order": "CM/Ord (₹)", "total_cm": "Total CM 8w (₹)"
             }),
-            use_container_width=True, hide_index=True,
+            width="stretch", hide_index=True,
         )
 
     st.info(
@@ -393,7 +404,7 @@ with tab3:
             labels={"week_num": "Week", "orders_per_user": "Orders / Assigned User", "experiment_group": "Group"},
         )
         fig_traj.update_layout(height=360, margin=dict(t=45, b=35))
-        st.plotly_chart(fig_traj, use_container_width=True)
+        st.plotly_chart(fig_traj, width="stretch")
 
     with col_n2:
         fig_lift = go.Figure()
@@ -415,7 +426,7 @@ with tab3:
         fig_lift.add_hline(y=0, line_dash="dash", line_color=RED)
         fig_lift.update_layout(height=360, title="Novelty Effect Collapse (% Lift with 95% CI)",
                                xaxis_title="Week", yaxis_title="% Lift vs Control", margin=dict(t=45, b=35))
-        st.plotly_chart(fig_lift, use_container_width=True)
+        st.plotly_chart(fig_lift, width="stretch")
 
     c_m1, c_m2 = st.columns([1.3, 1])
     with c_m1:
@@ -425,7 +436,7 @@ with tab3:
         itt_df["p_value"] = itt_df["p_value"].map(lambda p: f"{p:.2e}" if p < 0.001 else f"{p:.4f}")
         st.dataframe(
             itt_df[["metric", "free_delivery", "control", "diff", "lift_pct", "95% CI", "p_value", "significant_05"]],
-            use_container_width=True, hide_index=True,
+            width="stretch", hide_index=True,
         )
     with c_m2:
         st.markdown("#### City Heterogeneity (% Lift in Orders/User)")
@@ -438,14 +449,14 @@ with tab3:
         )
         fig_ch.update_traces(textposition="outside")
         fig_ch.update_layout(height=310, margin=dict(t=15, b=25), showlegend=False)
-        st.plotly_chart(fig_ch, use_container_width=True)
+        st.plotly_chart(fig_ch, width="stretch")
 
     with st.expander("🔍 Randomization, SRM, Balance Checks & Robustness (OLS Tenure Adjustment)"):
         srm = exp["srm"]
         st.write(f"**SRM Check**: `free_delivery = {srm['n_free_delivery']:,}` ({srm['share_free_delivery_pct']:.2f}%) vs `control = {srm['n_control']:,}` — χ² = `{srm['chi2']}`, p = `{srm['p_value']}` (**PASS**)")
         st.write(f"**City Balance**: χ² = `{exp['city_balance']['chi2']}`, p = `{exp['city_balance']['p_value']}` (**PASS**)")
         bal = pd.DataFrame(exp["balance_checks"])
-        st.dataframe(bal[["metric", "free_delivery", "control", "diff", "p_value", "significant_05"]], use_container_width=True, hide_index=True)
+        st.dataframe(bal[["metric", "free_delivery", "control", "diff", "p_value", "significant_05"]], width="stretch", hide_index=True)
         adj = supp["ols_treat_adj"]
         st.write(
             f"**Tenure Imbalance Check**: Tenure differed by -2.95 days (p = 0.0088, borderline across 5 checks). "
@@ -454,7 +465,7 @@ with tab3:
         )
         st.write("**Order-level metrics (Zero contamination: 100% of treatment paid ₹0, 100% of control paid ₹25)**")
         st.dataframe(pd.DataFrame(exp["order_metrics"])[["metric", "free_delivery", "control", "diff", "lift_pct", "p_value", "significant_05"]],
-                     use_container_width=True, hide_index=True)
+                     width="stretch", hide_index=True)
 
 # ============================================================================
 # TAB 4: SCENARIOS & FORECAST
@@ -505,7 +516,7 @@ with tab4:
     with k3: kpi_card("8-Week Night CM", f"₹{sim_tot_cm/1e5:+.2f}L", f"vs Status Quo -₹6.32L")
     with k4: kpi_card("Annualized Swing", f"₹{sim_ann_l + 41.16:+.1f}L / yr", f"Run-rate ₹{sim_ann_l:+.1f}L/yr")
 
-    st.dataframe(sim_df, use_container_width=True, hide_index=True)
+    st.dataframe(sim_df, width="stretch", hide_index=True)
 
     st.divider()
     st.markdown("### 📈 Bonus: 4-Week Night Demand Forecast (Weeks 17–20)")
@@ -527,7 +538,7 @@ with tab4:
     ))
     fig_fc.update_layout(height=360, title="Daily Night Orders: Actuals & 28-Day Forecast (Backtest MAPE = 4.61%)",
                          yaxis_title="Night Orders / Day", margin=dict(t=45, b=35))
-    st.plotly_chart(fig_fc, use_container_width=True)
+    st.plotly_chart(fig_fc, width="stretch")
     bf = res["bonus_forecast"]
     st.caption(
         f"**Forecast insight:** Projected 4-week total = **{bf['forecast_4w_total_orders']:,.0f} orders** ({bf['forecast_4w_avg_daily']:.1f}/day, {bf['forecast_4w_avg_orders_per_store_night']:.1f}/store-night across 16 stores). "
@@ -540,7 +551,7 @@ with tab4:
 # ============================================================================
 with tab5:
     st.markdown("### ✅ The 12 Business Questions — Answer Table (M3)")
-    st.dataframe(answers_df, use_container_width=True, hide_index=True)
+    st.dataframe(answers_df, width="stretch", hide_index=True)
 
     st.markdown("### 🧹 Data Quality Audit Summary (M1)")
     dq_s = res["data_quality"]["summary"]
@@ -560,10 +571,10 @@ with tab5:
         ["Cancelled orders", f"{dq_s['clean_cancelled']:,} excluded",
          "Excluded from delivered-order KPIs per brief definitions (delivered orders = 316,981 all 16 weeks)."],
     ], columns=["Issue", "Rows Affected", "Fix & Impact"])
-    st.dataframe(dq_tbl, use_container_width=True, hide_index=True)
+    st.dataframe(dq_tbl, width="stretch", hide_index=True)
 
     with st.expander("View all 13 raw city spellings mapped to 4 canonical cities"):
-        st.dataframe(city_vars, use_container_width=True, hide_index=True)
+        st.dataframe(city_vars, width="stretch", hide_index=True)
 
 def get_duckdb_con():
     """Create lightweight in-memory DuckDB backed by Parquet files (works on Streamlit Cloud without the 94MB .duckdb file)."""
@@ -669,14 +680,14 @@ with tab6:
             con_q = get_duckdb_con()
             out_df = con_q.execute(sql_q).fetchdf()
             con_q.close()
-            st.dataframe(out_df, use_container_width=True, hide_index=True)
+            st.dataframe(out_df, width="stretch", hide_index=True)
             num_cols = out_df.select_dtypes(include=[np.number]).columns.tolist()
             cat_cols = [c for c in out_df.columns if c not in num_cols]
             if len(cat_cols) >= 1 and len(num_cols) >= 1 and len(out_df) <= 30:
                 fig_q = px.bar(out_df, x=cat_cols[0], y=num_cols[-1], color_discrete_sequence=[BLUE],
                                title=f"{num_cols[-1]} by {cat_cols[0]}")
                 fig_q.update_layout(height=300, margin=dict(t=40, b=30))
-                st.plotly_chart(fig_q, use_container_width=True)
+                st.plotly_chart(fig_q, width="stretch")
     else:
         custom_sql = st.text_area(
             "Enter a SELECT / WITH query against `orders_clean`, `refunds_clean`, `store_night_spine`, `raw.customers`, `raw.stores`, `raw.experiment_assignment`:",
@@ -696,7 +707,7 @@ with tab6:
                     try:
                         out_df = con_q.execute(clean_sql).fetchdf()
                         st.success(f"Returned {len(out_df):,} rows.")
-                        st.dataframe(out_df.head(500), use_container_width=True, hide_index=True)
+                        st.dataframe(out_df.head(500), width="stretch", hide_index=True)
                     except Exception as ex:
                         st.error(f"SQL Error: {ex}")
                     finally:

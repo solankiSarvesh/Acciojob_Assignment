@@ -104,7 +104,7 @@ SELECT
     ns.store_id,
     ns.city,
     nd.order_date_ist,
-    2300.0 AS store_night_fixed_cost
+    CAST(2300.0 AS DOUBLE) AS store_night_fixed_cost
 FROM night_stores ns
 CROSS JOIN night_dates nd;
 
@@ -144,7 +144,7 @@ WITH base_delivered AS (
         e.experiment_group,
         e.assigned_at AS experiment_assigned_at,
         rc.rider_cost_per_order AS rider_cost,
-        7.0 AS packaging_cost
+        CAST(7.0 AS DOUBLE) AS packaging_cost
     FROM orders_valid_all o
     LEFT JOIN refunds_clean r ON o.order_id = r.base_order_id
     LEFT JOIN raw.stores s ON o.store_id = s.store_id
