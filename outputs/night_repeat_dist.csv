@@ -1,0 +1,11 @@
+experiment_group,order_bucket,customers
+control,1,741
+control,2,1116
+control,3,1043
+control,4,722
+control,5+,804
+free_delivery,1,540
+free_delivery,2,940
+free_delivery,3,1017
+free_delivery,4,878
+free_delivery,5+,1167

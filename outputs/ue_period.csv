@@ -1,0 +1,3 @@
+period,orders,avg_gmv,avg_discount,avg_net_goods,avg_goods_margin,avg_delivery_fee,avg_net_revenue,avg_rider_cost,avg_packaging_cost,avg_store_cost,cm_per_order,total_cm,var_cm_per_order,cm_refund_adj_per_order,cm_full_refund_loss_per_order,avg_refund_amount
+Day,144383,575.3,11.73,563.57,123.99,15.0,138.99,34.81,7.0,0.0,97.17,14030313.76,97.17,94.88,86.76,10.42
+Night,29343,475.08,10.84,464.24,102.13,11.58,113.71,58.0,7.0,70.23,-21.52,-631513.43,48.71,-24.36,-34.44,12.92

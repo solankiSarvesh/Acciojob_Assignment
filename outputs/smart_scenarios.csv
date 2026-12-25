@@ -1,0 +1,10 @@
+scenario,stores,retention_pct,orders_8w,orders_per_store_night,var_cm_per_order,fixed_cost_per_order,cm_per_order,total_cm_8w_inr,annualized_cm_lakhs
+"Status quo (16 stores, blended fee)",16,100,29343,32.7,48.71,70.23,-21.52,-631513.0,-41.16
+"End free delivery only (16 stores, Rs 25)",16,100,27308,30.5,61.99,75.47,-13.48,-368097.0,-23.99
+"Tiered: BLR/MUM 2 st + GUR/HYD 1 st (6 st, 100% ret)",6,100,27308,81.3,61.99,28.3,33.69,919903.0,59.96
+"Tiered: BLR/MUM 2 st + GUR/HYD 1 st (6 st, 85% ret)",6,85,23212,69.1,61.99,33.29,28.69,665998.0,43.41
+"Tiered: BLR/MUM 2 st + GUR/HYD 1 st (6 st, 75% ret)",6,75,20481,61.0,61.99,37.73,24.25,496728.0,32.38
+"2 stores/city (8 st, Rs 25, 100% ret)",8,100,27308,61.0,61.99,37.73,24.25,662303.0,43.17
+"2 stores/city (8 st, Rs 25, 85% ret)",8,85,23212,51.8,61.99,44.39,17.59,408398.0,26.62
+"BLR+MUM only (4 st, 2/city, Rs 25, 90% ret)",4,90,15995,71.4,61.88,32.21,29.67,474498.0,30.93
+Shut down night entirely (0 stores),0,0,0,0.0,0.0,0.0,0.0,0.0,0.0

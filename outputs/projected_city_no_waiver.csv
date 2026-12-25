@@ -1,0 +1,5 @@
+city,ctrl_users,tot_users,ctrl_orders,proj_orders_no_waiver,proj_ord_per_store_night_4st,var_cm_per_order,breakeven_ord_per_sn,proj_cm_4st_8w,proj_cm_2st_8w,proj_cm_1st_8w
+Bengaluru,7119,14374,4731,9552.0,42.64,61.83,37.2,75430.0,333030.0,461830.0
+Gurugram,3798,7527,2385,4727.0,21.1,61.08,37.7,-226502.0,31098.0,159898.0
+Hyderabad,3731,7458,2406,4809.0,21.47,63.28,36.3,-210871.0,46729.0,175529.0
+Mumbai,6254,12641,4067,8220.0,36.7,61.93,37.1,-6086.0,251514.0,380314.0

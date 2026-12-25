@@ -1,0 +1,10 @@
+status,is_test,source_system,rows_removed
+CANCELLED,False,app,50
+CANCELLED,False,legacy_pos,51
+CANCELLED,True,app,1
+DELIVERED,False,app,1724
+DELIVERED,False,legacy_pos,1737
+DELIVERED,True,app,11
+DELIVERED,True,legacy_pos,5
+REFUNDED,False,app,59
+REFUNDED,False,legacy_pos,64
